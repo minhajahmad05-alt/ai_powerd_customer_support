@@ -1,0 +1,11 @@
+[project]
+name = "ai-powerd-customer-support"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "faker>=40.69.0",
+    "fastapi>=0.165.0",
+    "pydantic-settings>=2.16.3",
+    "sqlalchemy==2.0.36",
+    "uvicorn[standard]>=0.55.0",
+]
