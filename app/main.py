@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 import app.models  # noqa: F401  (registers all tables on Base.metadata)
-from app.api import customers, tickets
+from app.api import customers, kb, tickets
 from app.core.database import Base, engine
 
 
@@ -21,6 +21,7 @@ app = FastAPI(
 
 app.include_router(customers.router)
 app.include_router(tickets.router)
+app.include_router(kb.router)
 
 
 @app.get("/", include_in_schema=False)
