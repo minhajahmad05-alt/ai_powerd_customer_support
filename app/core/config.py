@@ -34,6 +34,9 @@ class Settings(BaseSettings):
     qdrant_api_key: str = ""
     qdrant_kb_collection: str = "support-kb"
 
+    qdrant_memory_collection: str = "support-memory"
+    memory_llm_model: str = "gpt-4o-mini"   # small model used to extract facts
+
     # --- Knowledge base files ---
     kb_dir: Path = PROJECT_ROOT / "data" / "kb"
 
