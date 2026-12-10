@@ -2,3 +2,4 @@
 .env
 .venv/
 data/*.db__pycache__/
+*.bak
