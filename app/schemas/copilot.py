@@ -59,3 +59,4 @@ class ApproveResponse(BaseModel):
     status: str
     edited: bool
     memory_saved: bool
+    memory_status: str = "none"

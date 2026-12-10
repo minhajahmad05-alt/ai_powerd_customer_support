@@ -11,11 +11,31 @@ logger = logging.getLogger(__name__)
 
 # Keep card-like and long numeric strings out of long-term memory
 SENSITIVE = re.compile(r"\d[\d \-]{11,}\d")
+# A new note this similar to an existing memory is treated as a duplicate (tune with the probe below)
+DUPLICATE_SCORE = 0.80
+
+
+def _save_memory(customer_id: int, note: str) -> str:
+    """Best-effort memory write. Returns none | saved | skipped_duplicate | blocked_sensitive | failed."""
+    if not note:
+        return "none"
+    if SENSITIVE.search(note):
+        return "blocked_sensitive"
+    try:
+        hits = memory_service.recall(customer_id, note, k=1)
+        if hits and (hits[0]["score"] or 0) >= DUPLICATE_SCORE:
+            return "skipped_duplicate"
+        # infer=False: store exactly what the agent approved, no LLM rewriting
+        memory_service.remember(customer_id, note, infer=False)
+        return "saved"
+    except Exception:
+        logger.exception("memory write failed for customer %s", customer_id)
+        return "failed"
 
 
 def approve_reply(db: Session, ticket_id: int, data: ApproveRequest) -> ApproveResponse | None:
-    """Record the approved reply and update the ticket (the source of truth first),
-    then save the optional memory note as a best-effort step."""
+    """Record the approved reply and update the ticket (the source of truth) first,
+    then handle the optional memory note as a best-effort step."""
     ticket = ticket_service.get_ticket(db, ticket_id)
     if ticket is None:
         return None
@@ -34,20 +54,12 @@ def approve_reply(db: Session, ticket_id: int, data: ApproveRequest) -> ApproveR
     db.refresh(reply)
     db.refresh(ticket)
 
-    memory_saved = False
-    note = (data.memory_note or "").strip()
-    if note and not SENSITIVE.search(note):
-        try:
-            # infer=False: store exactly what the agent approved, no LLM rewriting
-            memory_service.remember(ticket.customer_id, note, infer=False)
-            memory_saved = True
-        except Exception:
-            logger.exception("memory write failed for ticket %s", ticket_id)
-
+    memory_status = _save_memory(ticket.customer_id, (data.memory_note or "").strip())
     return ApproveResponse(
         reply_id=reply.id,
         ticket_id=ticket_id,
         status=ticket.status,
         edited=edited,
-        memory_saved=memory_saved,
+        memory_saved=memory_status == "saved",
+        memory_status=memory_status,
     )
