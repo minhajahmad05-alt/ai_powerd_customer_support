@@ -26,19 +26,21 @@ def run_tool_agent(question: str, customer_id: int, max_steps: int = 4) -> dict:
 
     messages = [SystemMessage(SYSTEM_PROMPT), HumanMessage(question)]
     called: list[dict] = []
+    results: list[dict] = []          # add
 
     for _ in range(max_steps):
         ai = llm.invoke(messages)
         messages.append(ai)
         if not ai.tool_calls:
-            return {"answer": ai.content, "tools_called": called}
+            return {"answer": ai.content, "tools_called": called, "tool_results": results}
 
         for call in ai.tool_calls:
             tool = by_name.get(call["name"])
             result = tool.invoke(call["args"]) if tool else {"error": "Unknown tool"}
             called.append({"name": call["name"], "args": call["args"]})
+            results.append({"tool": call["name"], "result": result})      # add
             messages.append(
                 ToolMessage(content=json.dumps(result, default=str), tool_call_id=call["id"])
             )
 
-    return {"answer": "Stopped: too many tool steps.", "tools_called": called}
+    return {"answer": "Stopped: too many tool steps.", "tools_called": called, "tool_results": results}
