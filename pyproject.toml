@@ -5,6 +5,7 @@ requires-python = ">=3.11"
 dependencies = [
     "faker>=40.69.0",
     "fastapi>=0.165.0",
+    "httpx>=0.29.0",
     "langchain-openai>=1.8.6",
     "langchain-qdrant>=1.2.0",
     "langchain-text-splitters>=1.2.0",
@@ -12,5 +13,6 @@ dependencies = [
     "pydantic-settings>=2.16.3",
     "qdrant-client>=1.15.1",
     "sqlalchemy==2.0.36",
+    "streamlit>=1.68.0",
     "uvicorn[standard]>=0.55.0",
 ]
