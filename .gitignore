@@ -1,4 +1,4 @@
 # .gitignore
 .env
 .venv/
-data/*.db
+data/*.db__pycache__/
