@@ -12,6 +12,7 @@ def show(draft) -> None:
     print("\nAPPROVALS:", draft.approvals_needed)
     print("ESCALATE:", draft.escalate, "|", draft.escalation_reason)
     print("MANIPULATION FLAG:", draft.possible_manipulation)
+    print("AT RISK:", draft.customer_at_risk)
     print("NOTES:", draft.agent_notes)
     print("SOURCES:", draft.sources_used, "| CONFIDENCE:", draft.confidence)
     print("MISSING:", draft.missing_info, "| MEMORY:", draft.suggested_memory)

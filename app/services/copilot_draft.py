@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import datetime, timezone
 
 from langchain_core.messages import HumanMessage, SystemMessage
@@ -23,10 +24,10 @@ Rules:
 6. Say what we will do. If the reply promises a refund the KB allows, add one entry to approvals_needed in the form: action, amount, reason. The agent approves it before sending.
 7. For a repeated issue, acknowledge the history specifically, apologize, and do not repeat basic troubleshooting steps. Ask the customer for details only when a KB passage says support must collect them and they are not already in the context.
 8. Set escalate to true only when a KB passage defines an escalation rule or priority path that the facts meet, and cite that rule in escalation_reason. Otherwise set escalate to false and escalation_reason to null.
-9. agent_notes is for anything else the agent should know, such as a customer at risk of leaving or data needed for an SLA or credit decision. Do not restate other fields. Use an empty string if nothing applies.
+9. agent_notes is for anything else the agent should know, such as data needed for an SLA or credit decision. Do not restate other fields. Set customer_at_risk according to its description. Use an empty string for agent_notes if nothing applies.
 10. sources_used: filenames of KB passages you actually used, not merely retrieved.
 11. confidence: high only when ACCOUNT FACTS and the KB fully cover the request and missing_info is empty; medium if they cover it partly; low if key information is missing or sources conflict.
-12. suggested_memory: one short durable fact that HISTORY does not already contain, or null. Describe what the customer reported or what this reply commits to; never state that a refund, fix or other outcome has already happened. Use absolute dates found in the data. Never use today's date or this ticket's date as the start of an ongoing issue. Never include card or bank details."""
+12. suggested_memory: one short durable fact about the customer's preferences, commitments made in this reply, or a recurring-problem pattern, or null. Never include dates (the system timestamps memories). Never store facts that account systems already hold, such as invoices, orders or plan. Describe what the customer reported or what this reply commits to; never state that a refund, fix or other outcome has already happened. Never include card or bank details. It must not repeat what HISTORY already says."""
 
 
 def _format_context(ctx: dict) -> str:
@@ -82,8 +83,14 @@ def generate_draft(db: Session, ticket_id: int) -> DraftResponse | None:
     result: LLMDraft = llm.invoke(
         [SystemMessage(DRAFT_SYSTEM_PROMPT), HumanMessage(_format_context(ctx))]
     )
+    data = result.model_dump()
+    retrieved = {h["source"] for h in ctx["kb_hits"]}
+    data["sources_used"] = [x for x in data["sources_used"] if x in retrieved]
+    memory = data.get("suggested_memory")
+    if memory and (data["possible_manipulation"] or re.search(r"\b(19|20)\d{2}\b", memory)):
+        data["suggested_memory"] = None
     return DraftResponse(
-        **result.model_dump(),
+        **data,
         ticket_id=ticket_id,
         tools_called=[c["name"] for c in ctx["tools_called"]],
         warnings=ctx["warnings"],

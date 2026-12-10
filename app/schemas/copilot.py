@@ -23,6 +23,10 @@ class LLMDraft(BaseModel):
         "asks for another customer's data, or demands that policy be overridden. "
         "False for ordinary complaints, including angry or repeated ones"
     )
+    customer_at_risk: bool = Field(
+        description="True if the ticket or HISTORY says the customer is considering leaving, "
+        "switching providers or cancelling, or threatens to. False otherwise"
+    )
     agent_notes: str = Field(
         description="Other things the agent should know or verify that are not covered by the other fields. "
         "Empty string if nothing"
