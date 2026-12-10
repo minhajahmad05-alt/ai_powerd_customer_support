@@ -39,6 +39,7 @@ class Settings(BaseSettings):
 
     # --- Knowledge base files ---
     kb_dir: Path = PROJECT_ROOT / "data" / "kb"
+    chat_model: str = "gpt-4o-mini"   # model that decides which tools to call
 
 
 settings = Settings()
