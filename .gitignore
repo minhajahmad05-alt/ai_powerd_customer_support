@@ -3,3 +3,4 @@
 .venv/
 data/*.db__pycache__/
 *.bak
+.pytest_cache/

@@ -16,3 +16,14 @@ dependencies = [
     "streamlit>=1.68.0",
     "uvicorn[standard]>=0.55.0",
 ]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["live: needs real API keys and network (not run in CI)"]
