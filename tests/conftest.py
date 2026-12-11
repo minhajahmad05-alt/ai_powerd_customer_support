@@ -134,3 +134,81 @@ def make_invoice(db):
         return _save(db, Invoice(**{**values, **overrides}))
 
     return _make
+
+
+# ---------------------------------------------------------------- batch 2 fixtures
+from types import SimpleNamespace  # noqa: E402
+
+
+@pytest.fixture()
+def memory(monkeypatch):
+    """Scripted stand-in for the memory service (recall and remember)."""
+    state = SimpleNamespace(hits=[], writes=[], recall_calls=0, recall_error=None, write_error=None)
+
+    def fake_recall(customer_id, query, k=5):
+        state.recall_calls += 1
+        if state.recall_error:
+            raise state.recall_error
+        return state.hits
+
+    def fake_remember(customer_id, text, infer=True):
+        if state.write_error:
+            raise state.write_error
+        state.writes.append((customer_id, text, infer))
+        return [{"id": "m1", "memory": text, "event": "ADD"}]
+
+    monkeypatch.setattr("app.services.memory_service.recall", fake_recall)
+    monkeypatch.setattr("app.services.memory_service.remember", fake_remember)
+    return state
+
+
+@pytest.fixture()
+def make_llm_draft():
+    from app.schemas.copilot import LLMDraft
+
+    def _make(**overrides):
+        values = {
+            "draft_reply": "Hi, thanks for reaching out.\n\nBest,\n[Agent name]",
+            "approvals_needed": [],
+            "escalate": False,
+            "escalation_reason": None,
+            "possible_manipulation": False,
+            "customer_at_risk": False,
+            "agent_notes": "",
+            "sources_used": [],
+            "confidence": "high",
+            "missing_info": [],
+            "suggested_memory": None,
+        }
+        return LLMDraft(**{**values, **overrides})
+
+    return _make
+
+
+@pytest.fixture()
+def make_context():
+    """The dict that gather_context returns, with sensible defaults."""
+
+    def _make(**overrides):
+        ctx = {
+            "ticket": {
+                "id": 1,
+                "customer_id": 1,
+                "subject": "Charged twice",
+                "body": "I was charged twice this month.",
+                "status": "open",
+                "priority": "high",
+                "category": "billing",
+                "created_at": "2026-12-01T12:00:00",
+            },
+            "memories": [],
+            "kb_hits": [],
+            "tools_called": [],
+            "tool_results": [],
+            "tool_summary": "",
+            "warnings": [],
+        }
+        ctx.update(overrides)
+        return ctx
+
+    return _make
