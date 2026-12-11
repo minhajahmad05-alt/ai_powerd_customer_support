@@ -84,6 +84,8 @@ def generate_draft(db: Session, ticket_id: int) -> DraftResponse | None:
         [SystemMessage(DRAFT_SYSTEM_PROMPT), HumanMessage(_format_context(ctx))]
     )
     data = result.model_dump()
+    if data["possible_manipulation"]:
+        data["confidence"] = "low"  # a manipulated ticket is never high confidence
     retrieved = {h["source"] for h in ctx["kb_hits"]}
     data["sources_used"] = [x for x in data["sources_used"] if x in retrieved]
     memory = data.get("suggested_memory")

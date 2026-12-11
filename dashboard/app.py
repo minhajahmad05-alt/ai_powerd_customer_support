@@ -1,4 +1,4 @@
-﻿import os
+import os
 
 import httpx
 import streamlit as st
@@ -32,6 +32,15 @@ def api(method: str, path: str, *, timeout: float = 15.0, **kwargs):
     except httpx.HTTPError as exc:
         st.error(f"Cannot reach the API at {API_URL}: {exc}")
     return None
+
+
+def format_approval(item) -> str:
+    """One readable line per approval (older drafts may still be plain strings)."""
+    if isinstance(item, dict):
+        amount = f" ${item['amount']}" if item.get("amount") else ""
+        reason = f" - {item['reason']}" if item.get("reason") else ""
+        return f"{item['action'].capitalize()}{amount}{reason}"
+    return str(item)
 
 
 # ---------------------------------------------------------------- sidebar: queue
@@ -133,7 +142,7 @@ approvals_done = True
 if draft["approvals_needed"]:
     st.markdown("**Approvals needed before sending**")
     for i, item in enumerate(draft["approvals_needed"]):
-        checked = st.checkbox(item, key=f"appr_{tid}_{i}")
+        checked = st.checkbox(format_approval(item), key=f"appr_{tid}_{i}")
         approvals_done = approvals_done and checked
 
 memory_note = st.text_area(

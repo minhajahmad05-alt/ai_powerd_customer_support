@@ -3,11 +3,17 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
+class ApprovalItem(BaseModel):
+    action: Literal["refund", "credit", "other"] = Field(description="Kind of action that needs approval")
+    amount: str = Field(description="Amount as digits, for example 29.00; empty string if none")
+    reason: str = Field(description="Short reason, for example duplicate charge")
+
+
 class LLMDraft(BaseModel):
     """What the model must return (all fields required, so the schema stays strict)."""
 
     draft_reply: str = Field(description="Customer-facing reply, ready for an agent to review and send")
-    approvals_needed: list[str] = Field(
+    approvals_needed: list[ApprovalItem] = Field(
         description="Actions a human must approve before the reply is sent, each with the amount "
         "(for example a refund). Empty list if the reply commits to nothing that needs approval"
     )
