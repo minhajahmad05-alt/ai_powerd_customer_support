@@ -153,14 +153,36 @@ memory_note = st.text_area(
     help="Saved to this customer's memory when you approve. Leave blank to skip.",
 )
 st.caption("Keep it to a lasting fact or preference: no dates, no card or account numbers.")
+context = draft.get("context") or {}
+if context.get("memories"):
+    st.caption("Already remembered about this customer (avoid duplicates):")
+    for m in context["memories"]:
+        st.text("- " + m["memory"])
 
 new_status = st.radio(
     "Set ticket status to", ["pending", "resolved"], horizontal=True, key=f"status_{tid}"
 )
 
-with st.expander("Context used"):
-    st.write("**KB articles considered:**", ", ".join(draft["sources_used"]) or "none")
-    st.write("**Account lookups:**", ", ".join(draft["tools_called"]) or "none")
+with st.expander("Context behind this draft"):
+    # Customer-written and stored text: show as plain text or JSON, never as markdown
+    st.markdown("**Knowledge base passages**")
+    for passage in context.get("kb", []):
+        st.text(f"[{passage['source']}]  relevance {passage['score']}")
+        st.text(passage["text"])
+    if not context.get("kb"):
+        st.caption("None retrieved.")
+    st.markdown("**Account facts (live data)**")
+    for fact in context.get("account", []):
+        st.text(fact["tool"])
+        st.json(fact["data"], expanded=False)
+    if not context.get("account"):
+        st.caption("None retrieved.")
+    st.markdown("**Customer memory**")
+    for m in context.get("memories", []):
+        st.text("- " + m["memory"])
+    if not context.get("memories"):
+        st.caption("None retrieved.")
+    st.caption("Articles the model says it used: " + (", ".join(draft["sources_used"]) or "none"))
 
 can_approve = bool(reply.strip()) and approvals_done
 if not approvals_done:

@@ -7,7 +7,14 @@ from langchain_openai import ChatOpenAI
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
-from app.schemas.copilot import DraftResponse, LLMDraft
+from app.schemas.copilot import (
+    AccountFact,
+    DraftContext,
+    DraftResponse,
+    KBPassage,
+    LLMDraft,
+    MemoryItem,
+)
 from app.services.copilot_service import gather_context
 
 MAX_TICKET_CHARS = 2000
@@ -96,4 +103,12 @@ def generate_draft(db: Session, ticket_id: int) -> DraftResponse | None:
         ticket_id=ticket_id,
         tools_called=[c["name"] for c in ctx["tools_called"]],
         warnings=ctx["warnings"],
+        context=DraftContext(
+            kb=[
+                KBPassage(source=h["source"], title=h.get("title", ""), score=h["score"], text=h["text"])
+                for h in ctx["kb_hits"]
+            ],
+            memories=[MemoryItem(memory=m["memory"], score=m.get("score")) for m in ctx["memories"]],
+            account=[AccountFact(tool=t["tool"], data=t["result"]) for t in ctx["tool_results"]],
+        ),
     )

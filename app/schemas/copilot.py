@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
@@ -45,10 +45,34 @@ class LLMDraft(BaseModel):
     )
 
 
+class KBPassage(BaseModel):
+    source: str
+    title: str = ""
+    score: float
+    text: str
+
+
+class MemoryItem(BaseModel):
+    memory: str
+    score: float | None = None
+
+
+class AccountFact(BaseModel):
+    tool: str
+    data: Any
+
+
+class DraftContext(BaseModel):
+    kb: list[KBPassage] = []
+    memories: list[MemoryItem] = []
+    account: list[AccountFact] = []
+
+
 class DraftResponse(LLMDraft):
     ticket_id: int
     tools_called: list[str]
     warnings: list[str]
+    context: DraftContext
 
 
 class ApproveRequest(BaseModel):
