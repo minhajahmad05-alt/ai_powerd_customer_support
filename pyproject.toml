@@ -24,9 +24,18 @@ dashboard = [
 dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "ruff>=0.17.7",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
 markers = ["live: needs real API keys and network (not run in CI)"]
+
+[tool.ruff]
+target-version = "py312"
+extend-exclude = ["data"]
+
+[tool.ruff.lint]
+# Start small: real errors and unused or undefined names. Tighten later.
+select = ["E4", "E7", "E9", "F"]

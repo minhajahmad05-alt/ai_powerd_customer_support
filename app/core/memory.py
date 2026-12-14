@@ -1,7 +1,6 @@
 import os
 import warnings
 from functools import lru_cache
-from functools import lru_cache
 os.environ.setdefault("MEM0_TELEMETRY", "False")
 
 from mem0 import Memory
