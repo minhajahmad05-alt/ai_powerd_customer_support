@@ -15,7 +15,7 @@ RUN uv sync --frozen --no-dev --only-group dashboard --no-install-project
 
 COPY dashboard ./dashboard
 
-RUN useradd --create-home --uid 1000 appuser && chown -R appuser:appuser /app
+RUN useradd --create-home --uid 1000 appuser
 USER appuser
 
 EXPOSE 8501

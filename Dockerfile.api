@@ -20,7 +20,7 @@ COPY data/kb ./data/kb
 # Non-root user. The state folders are created here so named volumes inherit this ownership.
 RUN useradd --create-home --uid 1000 appuser \
     && mkdir -p /app/state /home/appuser/.mem0 \
-    && chown -R appuser:appuser /app /home/appuser
+    && chown appuser:appuser /app/state /home/appuser/.mem0
 USER appuser
 
 EXPOSE 8000
