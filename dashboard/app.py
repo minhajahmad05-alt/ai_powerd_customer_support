@@ -4,6 +4,8 @@ import httpx
 import streamlit as st
 
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+API_KEY = os.getenv("API_KEY", "")
+HEADERS = {"X-API-Key": API_KEY} if API_KEY else {}
 PRIORITY_RANK = {"high": 0, "medium": 1, "low": 2}
 PRIORITY_TAG = {"high": "[HIGH]", "medium": "[MED]", "low": "[LOW]"}
 MEMORY_MESSAGES = {
@@ -20,7 +22,7 @@ st.set_page_config(page_title="Support Copilot", layout="wide")
 def api(method: str, path: str, *, timeout: float = 15.0, **kwargs):
     """Call the backend. Shows an error and returns None on failure."""
     try:
-        resp = httpx.request(method, f"{API_URL}{path}", timeout=timeout, **kwargs)
+        resp = httpx.request(method, f"{API_URL}{path}", timeout=timeout, headers=HEADERS, **kwargs)
         resp.raise_for_status()
         return resp.json()
     except httpx.HTTPStatusError as exc:

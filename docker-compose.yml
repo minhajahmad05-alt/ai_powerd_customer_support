@@ -7,7 +7,8 @@ services:
     environment:
       DATABASE_URL: sqlite:////app/state/support.db
       # Customer memories are keyed by customer id, so a fresh database needs its own collection
-      QDRANT_MEMORY_COLLECTION: support-memory-docker
+      QDRANT_MEMORY_COLLECTION: ${QDRANT_MEMORY_COLLECTION:-support-memory-docker}
+      APP_ENV: production
     ports:
       - "127.0.0.1:8000:8000"            # localhost only: the API has no authentication yet
     volumes:
@@ -21,6 +22,7 @@ services:
       dockerfile: Dockerfile.dashboard
     environment:
       API_URL: http://api:8000
+      API_KEY: ${API_KEY:?Set API_KEY in .env}
     ports:
       - "127.0.0.1:8501:8501"
     depends_on:

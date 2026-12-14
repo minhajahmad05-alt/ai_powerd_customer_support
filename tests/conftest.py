@@ -212,3 +212,11 @@ def make_context():
         return ctx
 
     return _make
+
+@pytest.fixture(autouse=True)
+def auth_off_by_default(monkeypatch):
+    """A developer's .env may define API_KEY or APP_ENV; unit tests start with auth off."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "app_env", "dev")
+    monkeypatch.setattr(settings, "api_key", "")

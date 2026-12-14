@@ -15,6 +15,10 @@ class Settings(BaseSettings):
     # --- App ---
     app_name: str = "AI-Powered Customer Support Copilot"
 
+    # --- Security ---
+    app_env: str = "dev"   # "production" enforces API_KEY and hides the interactive docs
+    api_key: str = ""
+
     # --- Database (SQLite) ---
     database_url: str = "sqlite:///./data/support.db"
 
