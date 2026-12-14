@@ -1,0 +1,33 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    env_file: .env                       # secrets come from here at runtime, never from the image
+    environment:
+      DATABASE_URL: sqlite:////app/state/support.db
+      # Customer memories are keyed by customer id, so a fresh database needs its own collection
+      QDRANT_MEMORY_COLLECTION: support-memory-docker
+    ports:
+      - "127.0.0.1:8000:8000"            # localhost only: the API has no authentication yet
+    volumes:
+      - app_state:/app/state             # SQLite database
+      - mem0_state:/home/appuser/.mem0   # Mem0 history file
+    restart: unless-stopped
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  app_state:
+  mem0_state:
