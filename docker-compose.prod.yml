@@ -1,0 +1,29 @@
+services:
+  api:
+    image: ${IMAGE_REPO:?Set IMAGE_REPO in .env}-api:${IMAGE_TAG:-latest}
+    env_file: .env
+    environment:
+      DATABASE_URL: sqlite:////app/state/support.db
+      APP_ENV: production
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - app_state:/app/state
+      - mem0_state:/home/appuser/.mem0
+    restart: unless-stopped
+
+  dashboard:
+    image: ${IMAGE_REPO:?Set IMAGE_REPO in .env}-dashboard:${IMAGE_TAG:-latest}
+    environment:
+      API_URL: http://api:8000
+      API_KEY: ${API_KEY:?Set API_KEY in .env}
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  app_state:
+  mem0_state:
