@@ -38,7 +38,7 @@ app.include_router(copilot.router, dependencies=protected)
 
 @app.get("/", include_in_schema=False)
 def root() -> dict[str, str]:
-    return {"service": "Customer Support Copilot", "docs": "/docs", "build": "pipeline-test-1"}
+        return {"service": "Customer Support Copilot", "docs": "/docs", "build": "pipeline-test-1"}
 
 
 @app.get("/health", tags=["system"])
